@@ -37,7 +37,7 @@ Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Me
 - Ho introdotto test automatizzati a più livelli (unitari, slice, integrazione) per garantire l’affidabilità del servizio.
 - Ho imparato a modellare correttamente le entità e i DTO per separare i livelli di dominio e presentazione.
 
-## 🚀 Sviluppo dell'applicazione
+# 🚀 Sviluppo dell'applicazione
 
 ### Bootstrapping e struttura del progetto
 Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Maven per il mio progetto `catalog-service`.
