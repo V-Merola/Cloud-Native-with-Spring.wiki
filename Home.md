@@ -299,13 +299,164 @@ Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo t
 
 ### **-🔄 Automazione della fase di commit: build, test, lint**
 
-## ⚙️ Gestione configurazioni esterne
+## ⚙️ Gestione configurazioni
 
 ###📄 Spring Boot configuration model
-- Utilizzo di `.properties` e `.yml`
-- Profili Spring per separare ambienti (dev, test, prod)
+### **✅ Astrazione Environment di Spring**
+>L’astrazione Environment fornisce un’interfaccia unificata per accedere a:
+>
+>>Proprietà (key/value) definite esternamente
+>
+>>Profili attivi (gruppi logici di configurazioni)
 
-###☁️ Configurazione esterna e centralizzata
+### **🔑 Proprietà: configurazione esternalizzata**
+>Le proprietà sono coppie chiave/valore utilizzate per memorizzare parametri di configurazione (es. porte, flag, URL di database).
+>
+>Possono essere accedute in due modi:
+>
+>Con l’annotazione @Value("${nome.proprieta}")
+>
+>Oppure mappandole in un bean Java con @ConfigurationProperties(prefix = "...")
+
+>```xml
+>@Value("${app.name}")
+>private String appName;
+>```
+
+>```xml
+>@ConfigurationProperties(prefix = "app")
+>public class AppProperties {
+>  private String name;
+>  // getter e setter
+>}
+>```
+
+📊 Ordine di Precedenza delle Proprietà
+>Spring Boot carica le proprietà da più fonti, seguendo un ordine di precedenza (dalla più alta >alla più bassa):
+>
+>1.Argomenti da riga di comando
+>
+>2.Variabili di sistema JVM
+>
+>3.Variabili d’ambiente del sistema operativo
+>
+>4.File di configurazione specifici per profilo (es. application-dev.yml)
+>
+>5.File di configurazione generici (application.yml)
+
+- Utilizzo di `.properties` e `.yml`
+- Profili Spring per separare ambienti (dev, test, prod):
+
+### **📦 Profili: gruppi logici di bean**
+>I profili in Spring sono gruppi logici di bean o configurazioni che vengono caricati solo se il >profilo corrispondente è attivo.
+>
+>Si attivano in vari modi:
+>
+>Via file application.yml:
+>
+>```xml
+>spring:
+>  profiles:
+>    active: dev
+>```
+>
+>O via CLI:
+>
+>```xml
+>mvn spring-boot:run -Dspring-boot.run.profiles=dev
+>```
+>Per limitare un bean a uno specifico profilo:
+>
+>```xml
+>@Profile("dev")
+>@Component
+>public class DevOnlyBean { ... }
+>```
+---------------------------------------
+
+### **✨ Alternativa ai Profili con @ConditionalOnProperty**
+>Nel caso in cui non si vogliano gestire più file di configurazione per ciascun ambiente, si può >ricorrere a un approccio più dinamico e centralizzato utilizzando @ConditionalOnProperty.
+
+>Questa annotazione permette di attivare o disattivare i bean in base a specifiche proprietà di configurazione, in modo simile a un "profilo falso". Puoi gestire la logica di attivazione direttamente all'interno del file di configurazione, senza dipendere dai profili.
+>
+>Esempio di utilizzo di @ConditionalOnProperty:
+>```xml
+>@Component
+>@ConditionalOnProperty(name = "polar.testdata.enabled", havingValue = "true", matchIfMissing = >true)
+>public class TestDataLoader {
+>
+>    public void loadTestData() {
+>       // Carica i dati di test se la proprietà è abilitata
+>    }
+>}
+>```
+>
+>E nel file **application.yml**:
+
+>```xml
+>polar:
+>  testdata:
+>    enabled: true
+>```
+>
+>In questo esempio, il bean TestDataLoader verrà caricato solo se la proprietà polar.testdata.enabled è impostata a true o è assente (grazie all'opzione matchIfMissing).
+
+### **✨Combinare @ConfigurationProperties con @ConditionalOnProperty**
+>Un ulteriore miglioramento della gestione delle configurazioni esterne è l'uso combinato di @ConfigurationProperties e @ConditionalOnProperty.
+>
+>@ConfigurationProperties consente di raggruppare e centralizzare le configurazioni, mentre @ConditionalOnProperty può essere utilizzato per attivare o disattivare questi bean in base al valore delle proprietà.
+>
+>**Esempio:**
+>
+>Classe di configurazione con @ConfigurationProperties:
+>
+>```xml
+>@ConfigurationProperties(prefix = "polar.testdata")
+>public class TestDataProperties {
+>    private boolean enabled;
+>
+>    // Getter e Setter
+>}
+>```
+>Bean condizionale che usa @ConditionalOnProperty:
+>
+>```xml
+>@Component
+>@ConditionalOnProperty(name = "polar.testdata.enabled", havingValue = "true", matchIfMissing = true)
+>public class TestDataLoader {
+>
+>    private final TestDataProperties testDataProperties;
+>
+>    public TestDataLoader(TestDataProperties testDataProperties) {
+>        this.testDataProperties = testDataProperties;
+>    }
+>
+>    @EventListener(ApplicationReadyEvent.class)
+>    public void loadTestData() {
+>        if (testDataProperties.isEnabled()) {
+>            // Carica i dati di test
+>        }
+>    }
+>}
+>```
+>In questo caso, i bean e le configurazioni vengono attivati o disattivati in base alle >proprietà, senza bisogno di configurare profili separati. Il comportamento dinamico viene >determinato dalle impostazioni nel file di configurazione (come application.yml).
+>
+>**Vantaggi dell'approccio con @ConditionalOnProperty**
+>
+>**Flessibilità:** Puoi attivare o disattivare comportamenti specifici senza modificare il codice dei bean.
+>
+>**Centralizzazione:** Tutte le modifiche sono centralizzate nel file di configurazione, migliorando la manutenibilità e riducendo la necessità di profili separati.
+>
+>**Semplicità:** Gestire le configurazioni diventa semplice e chiaro, senza dover fare affidamento su profili espliciti come dev, prod o test.
+
+Questo aggiornamento permette di integrare la gestione dinamica delle configurazioni e dei bean nel progetto, aumentando la flessibilità senza complicare troppo la struttura. Ora, si può evitare l'uso eccessivo dei profili, centralizzando tutto nella configurazione tramite **@ConditionalOnProperty.**
+
+
+---------------------------------------
+
+
+
+###**☁️ Configurazione esterna e centralizzata**
 - Parametri passati via CLI, variabili d’ambiente e JVM args
 - Introduzione di **Spring Cloud Config Server**
 - Git come backend della configurazione
@@ -313,4 +464,5 @@ Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo t
 
 ---
 
-Prossimi step: approfondire comunicazione asincrona con Kafka, Service Discovery con Eureka e gestione dei segreti con Vault. Ogni milestone viene documentata qui per condividere il percorso e mostrare concretamente le mie competenze in ambito Spring, DevOps e cloud native.
+Prossimi step: 
+approfondire comunicazione asincrona con Kafka, Service Discovery con Eureka e gestione dei segreti con Vault. Ogni milestone viene documentata qui per condividere il percorso e mostrare concretamente le mie competenze in ambito Spring, DevOps e cloud native.
