@@ -139,163 +139,163 @@ Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo t
 ### **✅ Gestione errori centralizzata con `@ControllerAdvice`**
 
 
-Le eccezioni Java sollevate durante l'elaborazione di una richiesta HTTP possono essere mappate su un codice di stato HTTP e un corpo in una classe centralizzata @RestControllerAdvice, separando la gestione delle eccezioni per l'API REST dal codice che solleva l'eccezione.
-
-**Esempio:** Gestire le eccezioni in una classe @RestControllerAdvice:
-
-```xml
-@RestControllerAdvice
-public class GlobalExceptionHandler {
-    @ExceptionHandler(EventNotFoundException.class)
-    public ResponseEntity<String> handleEventNotFound(EventNotFoundException ex) {
-        return new ResponseEntity<>("Event not found", HttpStatus.NOT_FOUND);
-    }
-}
-```
+>Le eccezioni Java sollevate durante l'elaborazione di una richiesta HTTP possono essere mappate su un codice di stato HTTP e un corpo in una classe >centralizzata @RestControllerAdvice, separando la gestione delle eccezioni per l'API REST dal codice che solleva l'eccezione.
+>
+>**Esempio:** Gestire le eccezioni in una classe @RestControllerAdvice:
+>
+>```xml
+>@RestControllerAdvice
+>public class GlobalExceptionHandler {
+>    @ExceptionHandler(EventNotFoundException.class)
+>    public ResponseEntity<String> handleEventNotFound(EventNotFoundException ex) {
+>        return new ResponseEntity<>("Event not found", HttpStatus.NOT_FOUND);
+>    }
+>}
+>```
 
 ### **✅  Evoluzione e versionamento delle API (versioning tramite URI e header)**
- Il versionamento delle API è fondamentale per permettere l’evoluzione del backend senza rompere la compatibilità con i client esistenti. I due approcci più comuni sono:
-
-Versioning tramite URI: la versione è visibile direttamente nell’endpoint (es. /api/v1/events).
-
-Versioning tramite Header: la versione è specificata in un header personalizzato (es. Accept: application/vnd.company.v1+json).
-
-**Esempio con URI:**
-
-```xml
-@RestController
-@RequestMapping("/api/v1/events")
-public class EventControllerV1 {
-    @GetMapping
-    public List<Event> getEventsV1() {
-        return service.getEvents();
-    }
-}
-```
-
-**Esempio con Header:**
-
-```xml
-@RestController
-@RequestMapping("/api/events")
-public class EventControllerHeaderVersioning {
-
-    @GetMapping(produces = "application/vnd.myapp.v1+json")
-    public List<EventV1> getEventsV1() {
-        return service.getEventsV1();
-    }
-
-    @GetMapping(produces = "application/vnd.myapp.v2+json")
-    public List<EventV2> getEventsV2() {
-        return service.getEventsV2();
-    }
-}
-```
-**Nota:** L’approccio tramite URI è più semplice da implementare e più leggibile, mentre quello via header è più elegante e conforme a REST, ma può complicare il supporto da parte di strumenti come Swagger o Postman.
+>Il versionamento delle API è fondamentale per permettere l’evoluzione del backend senza rompere la compatibilità con i client esistenti. I due approcci >più comuni sono:
+>
+>Versioning tramite URI: la versione è visibile direttamente nell’endpoint (es. /api/v1/events).
+>
+>Versioning tramite Header: la versione è specificata in un header personalizzato (es. Accept: application/vnd.company.v1+json).
+>
+>**Esempio con URI:**
+>
+>```xml
+>@RestController
+>@RequestMapping("/api/v1/events")
+>public class EventControllerV1 {
+>    @GetMapping
+>    public List<Event> getEventsV1() {
+>        return service.getEvents();
+>    }
+>}
+>```
+>
+>**Esempio con Header:**
+>
+>```xml
+>@RestController
+>@RequestMapping("/api/events")
+>public class EventControllerHeaderVersioning {
+>
+>    @GetMapping(produces = "application/vnd.myapp.v1+json")
+>    public List<EventV1> getEventsV1() {
+>        return service.getEventsV1();
+>    }
+>
+>    @GetMapping(produces = "application/vnd.myapp.v2+json")
+>    public List<EventV2> getEventsV2() {
+>        return service.getEventsV2();
+>    }
+>}
+>```
+>**Nota:** L’approccio tramite URI è più semplice da implementare e più leggibile, mentre quello via header è più elegante e conforme a REST, ma può >complicare il supporto da parte di strumenti come Swagger o Postman.
 
 
 
 ## Testing
 ### **-🧪 Unit test con JUnit 5 e Mockito**
 
-I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari come JUnit, Mockito e AssertJ.
-
-**Esempio:** Un semplice test unitario con JUnit per un servizio che gestisce eventi:
-
-```xml
-@Test
-public void testCreateEvent() {
-    Event event = new Event("Match", LocalDateTime.now());
-    when(eventService.createEvent(any(Event.class))).thenReturn(event);
-    
-    Event createdEvent = eventController.createEvent(event);
-    assertThat(createdEvent.getName()).isEqualTo("Match");
-}
-```
-
+>I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari >come JUnit, Mockito e AssertJ.
+>
+>**Esempio:** Un semplice test unitario con JUnit per un servizio che gestisce eventi:
+>
+>```xml
+>@Test
+>public void testCreateEvent() {
+>    Event event = new Event("Match", LocalDateTime.now());
+>    when(eventService.createEvent(any(Event.class))).thenReturn(event);
+>    
+>    Event createdEvent = eventController.createEvent(event);
+>    assertThat(createdEvent.getName()).isEqualTo("Match");
+>}
+>```
+>
 ### **-🧪 Test di integrazione con `@SpringBootTest`**
 
-I test di integrazione necessitano di un contesto applicativo Spring per essere eseguiti. Un contesto applicativo completo, incluso un server incorporato opzionale, può essere inizializzato per il testing utilizzando l'annotazione @SpringBootTest.
-
-**Esempio:** Un test di integrazione che carica il contesto di Spring:
-
-```xml
-@SpringBootTest
-public class EventControllerIntegrationTest {
-    @Autowired
-    private EventController eventController;
-
-    @Test
-    public void testGetEvents() {
-        List<Event> events = eventController.getEvents();
-        assertThat(events).isNotEmpty();
-    }
-}
-```
+>I test di integrazione necessitano di un contesto applicativo Spring per essere eseguiti. Un contesto applicativo completo, incluso un server >incorporato opzionale, può essere inizializzato per il testing utilizzando l'annotazione @SpringBootTest.
+>
+>**Esempio:** Un test di integrazione che carica il contesto di Spring:
+>
+>```xml
+>@SpringBootTest
+>public class EventControllerIntegrationTest {
+>    @Autowired
+>    private EventController eventController;
+>
+>    @Test
+>    public void testGetEvents() {
+>        List<Event> events = eventController.getEvents();
+>        assertThat(events).isNotEmpty();
+>    }
+>}
+>```
 
 ### **-🧪 Test dei controller REST con `@WebMvcTest`**
 
-Quando i test si concentrano solo su una "parte" dell'applicazione e necessitano solo di una parte della configurazione, Spring Boot fornisce diverse annotazioni per test di integrazione più mirati. Quando utilizzi queste annotazioni, viene inizializzato un contesto applicativo Spring, ma solo i componenti e le parti di configurazione utilizzati dalla specifica funzionalità vengono caricati.
-
-**Esempio:** Utilizzare @WebMvcTest per testare solo i componenti di Spring MVC:
-
-```xml
-@WebMvcTest(EventController.class)
-public class EventControllerTest {
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Test
-    public void testGetEvents() throws Exception {
-        mockMvc.perform(get("/events"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.length()").value(3));
-    }
-}
-```
+>Quando i test si concentrano solo su una "parte" dell'applicazione e necessitano solo di una parte della configurazione, Spring Boot fornisce diverse >annotazioni per test di integrazione più mirati. Quando utilizzi queste annotazioni, viene inizializzato un contesto applicativo Spring, ma solo i >componenti e le parti di configurazione utilizzati dalla specifica funzionalità vengono caricati.
+>
+>**Esempio:** Utilizzare @WebMvcTest per testare solo i componenti di Spring MVC:
+>
+>```xml
+>@WebMvcTest(EventController.class)
+>public class EventControllerTest {
+>    @Autowired
+>    private MockMvc mockMvc;
+>
+>    @Test
+>    public void testGetEvents() throws Exception {
+>        mockMvc.perform(get("/events"))
+>               .andExpect(status().isOk())
+>               .andExpect(jsonPath("$.length()").value(3));
+>    }
+>}
+>```
 ### **-🧪 Test JSON con `@JsonTest` per testare la serializzazione e deserializzazione JSON.**
 
-**Esempio:** Utilizzare @JsonTest per testare la corretta serializzazione di un oggetto Event:
-
-```xml
-@JsonTest
-public class EventJsonTest {
-    @Autowired
-    private JacksonTester<Event> json;
-
-    @Test
-    public void testSerializeEvent() throws Exception {
-        Event event = new Event("Match", LocalDateTime.now());
-        assertThat(this.json.write(event)).isEqualToJson("/event.json");
-    }
-}
-```
+>**Esempio:** Utilizzare @JsonTest per testare la corretta serializzazione di un oggetto Event:
+>
+>```xml
+>@JsonTest
+>public class EventJsonTest {
+>    @Autowired
+>    private JacksonTester<Event> json;
+>
+>    @Test
+>    public void testSerializeEvent() throws Exception {
+>        Event event = new Event("Match", LocalDateTime.now());
+>        assertThat(this.json.write(event)).isEqualToJson("/event.json");
+>    }
+>}
+>```
 
 ## Automazione della pipeline
 ### **-🔄 Costruzione della CI pipeline con GitHub Actions**
 
-GitHub Actions è uno strumento fornito da GitHub per dichiarare pipeline (o workflow) per automatizzare i compiti. Può essere utilizzato per creare una pipeline di deployment.
-
-**Esempio:** Un esempio di workflow YAML per GitHub Actions che esegue una build e un deployment:
-
-```xml
-name: Build and Deploy
-on: [push]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v2
-      - name: Set up JDK
-        uses: actions/setup-java@v2
-        with:
-          java-version: '11'
-      - name: Build with Maven
-        run: mvn clean install
-      - name: Deploy to server
-        run: scp target/myapp.war user@server:/path/to/deploy
-```
+>GitHub Actions è uno strumento fornito da GitHub per dichiarare pipeline (o workflow) per automatizzare i compiti. Può essere utilizzato per creare una >pipeline di deployment.
+>
+>**Esempio:** Un esempio di workflow YAML per GitHub Actions che esegue una build e un deployment:
+>
+>```xml
+>name: Build and Deploy
+>on: [push]
+>jobs:
+>  build:
+>    runs-on: ubuntu-latest
+>    steps:
+>      - name: Check out code
+>        uses: actions/checkout@v2
+>      - name: Set up JDK
+>        uses: actions/setup-java@v2
+>        with:
+>          java-version: '11'
+>      - name: Build with Maven
+>        run: mvn clean install
+>      - name: Deploy to server
+>        run: scp target/myapp.war user@server:/path/to/deploy
+>```
 
 ### **-🔄 Automazione della fase di commit: build, test, lint**
 
