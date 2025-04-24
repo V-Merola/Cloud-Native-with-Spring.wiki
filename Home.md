@@ -301,11 +301,11 @@ Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo t
 
 ## ⚙️ Gestione configurazioni esterne
 
-### Spring Boot configuration model
+###📄 Spring Boot configuration model
 - Utilizzo di `.properties` e `.yml`
 - Profili Spring per separare ambienti (dev, test, prod)
 
-### Configurazione esterna e centralizzata
+###☁️ Configurazione esterna e centralizzata
 - Parametri passati via CLI, variabili d’ambiente e JVM args
 - Introduzione di **Spring Cloud Config Server**
 - Git come backend della configurazione
