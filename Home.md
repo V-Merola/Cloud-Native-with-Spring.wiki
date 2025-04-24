@@ -1,6 +1,6 @@
 # Roadmap di sviluppo - Progetto Cloud Native con Spring Boot
 
-Questo repository rappresenta il mio percorso pratico e teorico nell'apprendimento dello sviluppo di applicazioni cloud-native, seguendo il progetto "Polar Bookshop" ispirato al libro *Cloud Native Spring in Action* di Thomas Vitale. Di seguito una roadmap documentata dei concetti e delle tecnologie che ho studiato e applicato.
+Questo repository rappresenta il mio percorso pratico e teorico nell'apprendimento dello sviluppo di applicazioni cloud-native, seguendo il progetto "Polar Bookshop" ispirato al libro *Cloud Native Spring in Action* di Thomas Vitale. Di seguito appunti dei concetti e delle tecnologie che ho studiato e applicato.
 
 ## 🌩️ Fondamenti Cloud Native
 
@@ -30,7 +30,7 @@ Ho creato le prime applicazioni Spring Boot, preparandole per ambienti container
 
 ## 📦 Catalog Service - Applicazione reale
 
-Il primo microservizio sviluppato è `[catalog-service](https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service). Questa è stata la mia prima esperienza concreta nell'applicare i principi cloud-native:
+Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service). Questa è stata la mia prima esperienza concreta nell'applicare i principi cloud-native:
 
 - Ho adottato l’approccio **Domain Driven Design (DDD)**, strutturando il progetto in modo modulare.
 - Ho costruito un'API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web`, `Spring Validation` e `Spring Data JPA`.
@@ -40,10 +40,10 @@ Il primo microservizio sviluppato è `[catalog-service](https://github.com/V-Mer
 ## 🚀 Sviluppo dell'applicazione
 
 ### Bootstrapping e struttura del progetto
-Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Gradle per il mio progetto `catalog-service`.
+Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Maven per il mio progetto `catalog-service`.
 
 ### Embedded server e modello di threading
-Studio delle differenze tra servlet container (es. Tomcat) e WebFlux, con focus sulla gestione delle richieste HTTP e tuning di configurazioni per ambienti di produzione. In questa fase ho scelto Tomcat + Spring MVC per semplicità.
+Studio di servlet container (es. Tomcat) con focus sulla gestione delle richieste HTTP e tuning di configurazioni per ambienti di produzione. In questa fase ho scelto Tomcat + Spring MVC per semplicità.
 
 ### REST API con Spring MVC
 - Definizione delle API prima della logica (API First)
