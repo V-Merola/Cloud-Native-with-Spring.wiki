@@ -30,7 +30,7 @@ Ho creato le prime applicazioni Spring Boot, preparandole per ambienti container
 
 ## 📦 Catalog Service - Applicazione reale
 
-Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service). Questa è stata la mia prima esperienza concreta nell'applicare i principi cloud-native:
+Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
 
 - Ho adottato l’approccio **Domain Driven Design (DDD)**, strutturando il progetto in modo modulare.
 - Ho costruito un'API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web`, `Spring Validation` e `Spring Data JPA`.
@@ -41,25 +41,261 @@ Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Me
 
 ### Bootstrapping e struttura del progetto
 Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Maven per il mio progetto `catalog-service`.
+Tracciamento delle Dipendenze in un'Applicazione Cloud-Native
 
+Ogni applicazione cloud-native dovrebbe essere tracciata nel proprio codice sorgente, e tutte le sue dipendenze dovrebbero essere dichiarate in un manifest utilizzando strumenti come Gradle o Maven.
+
+### Esempio con Maven
+
+Definire le dipendenze nel file `pom.xml`. Ad esempio, per aggiungere la dipendenza di Spring Boot:
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+```
 ### Embedded server e modello di threading
 Studio di servlet container (es. Tomcat) con focus sulla gestione delle richieste HTTP e tuning di configurazioni per ambienti di produzione. In questa fase ho scelto Tomcat + Spring MVC per semplicità.
+Le applicazioni cloud-native non dipendono dai server iniettati nell'ambiente. Invece, utilizzano un server incorporato e sono autosufficienti.
+
+Spiegazione: Invece di fare affidamento su un server esterno come Tomcat o JBoss, le applicazioni cloud-native hanno un server incorporato che le rende facilmente distribuibili e scalabili in ambienti containerizzati come Docker.
+
+Tomcat è il server incorporato predefinito per le applicazioni Spring Boot e può essere configurato tramite proprietà per personalizzare le porte su cui ascolta, le connessioni, i timeout e i thread.
+
+**Esempio:**
+Per cambiare la porta predefinita di Tomcat in un'applicazione Spring Boot, puoi aggiungere nel application.properties:
+
+```xml
+server.port=8081
+```
+L'interazione request/response fornita da un contenitore Servlet come Tomcat è sia sincrona che bloccante. Ogni thread gestisce una richiesta HTTP fino a quando non viene restituita una risposta.
+
+Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo thread, il quale rimane occupato fino alla restituzione di una risposta. Durante questo processo, il server non può gestire altre richieste con lo stesso thread.
 
 ### REST API con Spring MVC
-- Definizione delle API prima della logica (API First)
-- Validazione dati con `@Valid`
-- Gestione errori centralizzata con `@ControllerAdvice`
-- Evoluzione e versionamento delle API (versioning tramite URI e header)
+**-✅ Definizione delle API prima della logica (API First)**
+
+Il principio "API first" raccomanda di progettare l'API prima di implementare la logica di business per stabilire un contratto. In questo modo, altri team possono sviluppare i loro servizi per consumare la tua applicazione basandosi sul contratto stesso, senza dover aspettare che l'applicazione sia completata.
+
+**Esempio: **Se si sta creando un'API , si possono definire i vari endpoint e i metodi HTTP associati (GET, POST) prima di implementare la logica che gestisce questi dati.
+In Spring MVC, le API REST sono implementate nelle classi @RestController.
+
+**Esempio:** Una classe **@RestController** che gestisce le richieste per ottenere informazioni su eventi:
+```xml
+@RestController
+public class EventController {
+    @GetMapping("/events")
+    public List<Event> getEvents() {
+        return eventService.getAllEvents();
+    }
+}
+```
+Ogni metodo del controller REST gestisce una richiesta in ingresso con un metodo specifico (GET, POST, PUT, DELETE) e un endpoint (ad esempio, /books).
+
+**Esempio:** Un metodo del controller che gestisce una richiesta POST per creare un nuovo evento sportivo:
+
+```xml
+@PostMapping("/events")
+public Event createEvent(@RequestBody Event event) {
+    return eventService.createEvent(event);
+}
+```
+I metodi del controller possono dichiarare quali endpoint e operazioni gestiscono tramite le annotazioni @GetMapping, @PostMapping, @PutMapping, @DeleteMapping e @RequestMapping.
+
+Esempio: Un metodo che gestisce una richiesta PUT per aggiornare un evento:
+```xml
+@PutMapping("/events/{id}")
+public Event updateEvent(@PathVariable Long id, @RequestBody Event event) {
+    return eventService.updateEvent(id, event);
+}
+```
+**-✅ Validazione dati con `@Valid`**
+
+I metodi di una classe @RestController possono convalidare il corpo della richiesta HTTP prima che avvenga l'elaborazione applicando l'annotazione @Valid.
+
+**Esempio:** Utilizzando @Valid per convalidare un oggetto Event prima che venga elaborato:
+```xml
+@PostMapping("/events")
+public Event createEvent(@Valid @RequestBody Event event) {
+    return eventService.createEvent(event);
+}
+```
+I vincoli di validazione per un determinato oggetto Java sono definiti utilizzando le annotazioni dell'API Java Bean Validation sui campi (ad esempio, @NotBlank, @Pattern, @Positive).
+
+**Esempio:** Per un oggetto Event che richiede un nome non vuoto e una data di inizio positiva:
+
+```xml
+public class Event {
+    @NotBlank
+    private String name;
+    
+    @Future
+    private LocalDateTime startDate;
+}
+```
+**-✅ Gestione errori centralizzata con `@ControllerAdvice`**
+
+
+Le eccezioni Java sollevate durante l'elaborazione di una richiesta HTTP possono essere mappate su un codice di stato HTTP e un corpo in una classe centralizzata @RestControllerAdvice, separando la gestione delle eccezioni per l'API REST dal codice che solleva l'eccezione.
+
+**Esempio:** Gestire le eccezioni in una classe @RestControllerAdvice:
+
+```xml
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(EventNotFoundException.class)
+    public ResponseEntity<String> handleEventNotFound(EventNotFoundException ex) {
+        return new ResponseEntity<>("Event not found", HttpStatus.NOT_FOUND);
+    }
+}
+```
+
+**✅  Evoluzione e versionamento delle API (versioning tramite URI e header)**
+ Il versionamento delle API è fondamentale per permettere l’evoluzione del backend senza rompere la compatibilità con i client esistenti. I due approcci più comuni sono:
+
+Versioning tramite URI: la versione è visibile direttamente nell’endpoint (es. /api/v1/events).
+
+Versioning tramite Header: la versione è specificata in un header personalizzato (es. Accept: application/vnd.company.v1+json).
+
+**Esempio con URI:**
+
+```xml
+@RestController
+@RequestMapping("/api/v1/events")
+public class EventControllerV1 {
+    @GetMapping
+    public List<Event> getEventsV1() {
+        return service.getEvents();
+    }
+}
+```
+
+**Esempio con Header:**
+
+```xml
+@RestController
+@RequestMapping("/api/events")
+public class EventControllerHeaderVersioning {
+
+    @GetMapping(produces = "application/vnd.myapp.v1+json")
+    public List<EventV1> getEventsV1() {
+        return service.getEventsV1();
+    }
+
+    @GetMapping(produces = "application/vnd.myapp.v2+json")
+    public List<EventV2> getEventsV2() {
+        return service.getEventsV2();
+    }
+}
+```
+**Nota:** L’approccio tramite URI è più semplice da implementare e più leggibile, mentre quello via header è più elegante e conforme a REST, ma può complicare il supporto da parte di strumenti come Swagger o Postman.
+
+---------------------------
 
 ### Testing
-- Unit test con JUnit 5 e Mockito
-- Test di integrazione con `@SpringBootTest`
-- Test dei controller REST con `@WebMvcTest`
-- Test JSON con `@JsonTest`
+**-🧪 Unit test con JUnit 5 e Mockito**
+
+I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari come JUnit, Mockito e AssertJ.
+
+**Esempio:** Un semplice test unitario con JUnit per un servizio che gestisce eventi:
+
+```xml
+@Test
+public void testCreateEvent() {
+    Event event = new Event("Match", LocalDateTime.now());
+    when(eventService.createEvent(any(Event.class))).thenReturn(event);
+    
+    Event createdEvent = eventController.createEvent(event);
+    assertThat(createdEvent.getName()).isEqualTo("Match");
+}
+```
+
+**-🧪 Test di integrazione con `@SpringBootTest`**
+
+I test di integrazione necessitano di un contesto applicativo Spring per essere eseguiti. Un contesto applicativo completo, incluso un server incorporato opzionale, può essere inizializzato per il testing utilizzando l'annotazione @SpringBootTest.
+
+**Esempio:** Un test di integrazione che carica il contesto di Spring:
+
+```xml
+@SpringBootTest
+public class EventControllerIntegrationTest {
+    @Autowired
+    private EventController eventController;
+
+    @Test
+    public void testGetEvents() {
+        List<Event> events = eventController.getEvents();
+        assertThat(events).isNotEmpty();
+    }
+}
+```
+
+**-🧪 Test dei controller REST con `@WebMvcTest`**
+
+Quando i test si concentrano solo su una "parte" dell'applicazione e necessitano solo di una parte della configurazione, Spring Boot fornisce diverse annotazioni per test di integrazione più mirati. Quando utilizzi queste annotazioni, viene inizializzato un contesto applicativo Spring, ma solo i componenti e le parti di configurazione utilizzati dalla specifica funzionalità vengono caricati.
+
+**Esempio:** Utilizzare @WebMvcTest per testare solo i componenti di Spring MVC:
+
+```xml
+@WebMvcTest(EventController.class)
+public class EventControllerTest {
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    public void testGetEvents() throws Exception {
+        mockMvc.perform(get("/events"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.length()").value(3));
+    }
+}
+```
+**-🧪 Test JSON con `@JsonTest` per testare la serializzazione e deserializzazione JSON.**
+
+**Esempio:** Utilizzare @JsonTest per testare la corretta serializzazione di un oggetto Event:
+
+```xml
+@JsonTest
+public class EventJsonTest {
+    @Autowired
+    private JacksonTester<Event> json;
+
+    @Test
+    public void testSerializeEvent() throws Exception {
+        Event event = new Event("Match", LocalDateTime.now());
+        assertThat(this.json.write(event)).isEqualToJson("/event.json");
+    }
+}
+```
 
 ### Automazione della pipeline
-- Costruzione della CI pipeline con GitHub Actions
-- Automazione della fase di commit: build, test, lint
+**-🔄 Costruzione della CI pipeline con GitHub Actions**
+
+GitHub Actions è uno strumento fornito da GitHub per dichiarare pipeline (o workflow) per automatizzare i compiti. Può essere utilizzato per creare una pipeline di deployment.
+
+**Esempio:** Un esempio di workflow YAML per GitHub Actions che esegue una build e un deployment:
+
+```xml
+name: Build and Deploy
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+      - name: Set up JDK
+        uses: actions/setup-java@v2
+        with:
+          java-version: '11'
+      - name: Build with Maven
+        run: mvn clean install
+      - name: Deploy to server
+        run: scp target/myapp.war user@server:/path/to/deploy
+```
+
+**-🔄 Automazione della fase di commit: build, test, lint**
 
 ## ⚙️ Gestione configurazioni esterne
 
