@@ -1,4 +1,0 @@
-perovalksnkj
-sfdkòkandvkl
-aklsvndkònvklnavn
-aknsdvkòandkvln
