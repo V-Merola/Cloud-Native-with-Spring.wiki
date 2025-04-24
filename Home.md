@@ -73,68 +73,70 @@ L'interazione request/response fornita da un contenitore Servlet come Tomcat è 
 
 Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo thread, il quale rimane occupato fino alla restituzione di una risposta. Durante questo processo, il server non può gestire altre richieste con lo stesso thread.
 
-### REST API con Spring MVC
-**-✅ Definizione delle API prima della logica (API First)**
+## REST API con Spring MVC
 
-Il principio "API first" raccomanda di progettare l'API prima di implementare la logica di business per stabilire un contratto. In questo modo, altri team possono sviluppare i loro servizi per consumare la tua applicazione basandosi sul contratto stesso, senza dover aspettare che l'applicazione sia completata.
+### **✅ Definizione delle API prima della logica (API First)**
+>
+>Il principio "API first" raccomanda di progettare l'API prima di implementare la logica di business per stabilire un contratto. In questo modo, altri >team possono sviluppare i loro servizi per consumare la tua applicazione basandosi sul contratto stesso, senza dover aspettare che l'applicazione sia >completata.
+>
+>**Esempio: **Se si sta creando un'API , si possono definire i vari endpoint e i metodi HTTP associati (GET, POST) prima di implementare la logica che >gestisce questi dati.
+>In Spring MVC, le API REST sono implementate nelle classi @RestController.
+>
+>**Esempio:** Una classe **@RestController** che gestisce le richieste per ottenere informazioni su eventi:
+>```xml
+>@RestController
+>public class EventController {
+>    @GetMapping("/events")
+>    public List<Event> getEvents() {
+>        return eventService.getAllEvents();
+>    }
+>}
+>```
+>Ogni metodo del controller REST gestisce una richiesta in ingresso con un metodo specifico (GET, POST, PUT, DELETE) e un endpoint (ad esempio, /books).
+>
+>**Esempio:** Un metodo del controller che gestisce una richiesta POST per creare un nuovo evento sportivo:
+>
+>```xml
+>@PostMapping("/events")
+>public Event createEvent(@RequestBody Event event) {
+>    return eventService.createEvent(event);
+>}
+>```
+>I metodi del controller possono dichiarare quali endpoint e operazioni gestiscono tramite le annotazioni @GetMapping, @PostMapping, @PutMapping, >@DeleteMapping e @RequestMapping.
+>
+>Esempio: Un metodo che gestisce una richiesta PUT per aggiornare un evento:
+>```xml
+>@PutMapping("/events/{id}")
+>public Event updateEvent(@PathVariable Long id, @RequestBody Event event) {
+>    return eventService.updateEvent(id, event);
+>}
+>```
+### **✅ Validazione dati con `@Valid`**
 
-**Esempio: **Se si sta creando un'API , si possono definire i vari endpoint e i metodi HTTP associati (GET, POST) prima di implementare la logica che gestisce questi dati.
-In Spring MVC, le API REST sono implementate nelle classi @RestController.
-
-**Esempio:** Una classe **@RestController** che gestisce le richieste per ottenere informazioni su eventi:
-```xml
-@RestController
-public class EventController {
-    @GetMapping("/events")
-    public List<Event> getEvents() {
-        return eventService.getAllEvents();
-    }
-}
-```
-Ogni metodo del controller REST gestisce una richiesta in ingresso con un metodo specifico (GET, POST, PUT, DELETE) e un endpoint (ad esempio, /books).
-
-**Esempio:** Un metodo del controller che gestisce una richiesta POST per creare un nuovo evento sportivo:
-
-```xml
-@PostMapping("/events")
-public Event createEvent(@RequestBody Event event) {
-    return eventService.createEvent(event);
-}
-```
-I metodi del controller possono dichiarare quali endpoint e operazioni gestiscono tramite le annotazioni @GetMapping, @PostMapping, @PutMapping, @DeleteMapping e @RequestMapping.
-
-Esempio: Un metodo che gestisce una richiesta PUT per aggiornare un evento:
-```xml
-@PutMapping("/events/{id}")
-public Event updateEvent(@PathVariable Long id, @RequestBody Event event) {
-    return eventService.updateEvent(id, event);
-}
-```
-**-✅ Validazione dati con `@Valid`**
-
-I metodi di una classe @RestController possono convalidare il corpo della richiesta HTTP prima che avvenga l'elaborazione applicando l'annotazione @Valid.
-
-**Esempio:** Utilizzando @Valid per convalidare un oggetto Event prima che venga elaborato:
-```xml
-@PostMapping("/events")
-public Event createEvent(@Valid @RequestBody Event event) {
-    return eventService.createEvent(event);
-}
-```
-I vincoli di validazione per un determinato oggetto Java sono definiti utilizzando le annotazioni dell'API Java Bean Validation sui campi (ad esempio, @NotBlank, @Pattern, @Positive).
-
-**Esempio:** Per un oggetto Event che richiede un nome non vuoto e una data di inizio positiva:
-
-```xml
-public class Event {
-    @NotBlank
-    private String name;
-    
-    @Future
-    private LocalDateTime startDate;
-}
-```
-**-✅ Gestione errori centralizzata con `@ControllerAdvice`**
+>I metodi di una classe @RestController possono convalidare il corpo della richiesta HTTP prima che avvenga l'elaborazione applicando l'annotazione @Valid.
+>
+>**Esempio:** Utilizzando @Valid per convalidare un oggetto Event prima che venga elaborato:
+>```xml
+>@PostMapping("/events")
+>public Event createEvent(@Valid @RequestBody Event event) {
+>    return eventService.createEvent(event);
+>}
+>```
+>
+>I vincoli di validazione per un determinato oggetto Java sono definiti utilizzando le annotazioni dell'API Java Bean Validation sui campi (ad esempio, @NotBlank, @Pattern, @Positive).
+>
+>**Esempio:** Per un oggetto Event che richiede un nome non vuoto e una data di inizio positiva:
+>
+>```xml
+>public class Event {
+>    @NotBlank
+>    private String name;
+>    
+>    @Future
+>    private LocalDateTime startDate;
+>}
+>```
+### **✅ Gestione errori centralizzata con `@ControllerAdvice`**
 
 
 Le eccezioni Java sollevate durante l'elaborazione di una richiesta HTTP possono essere mappate su un codice di stato HTTP e un corpo in una classe centralizzata @RestControllerAdvice, separando la gestione delle eccezioni per l'API REST dal codice che solleva l'eccezione.
@@ -151,7 +153,7 @@ public class GlobalExceptionHandler {
 }
 ```
 
-**✅  Evoluzione e versionamento delle API (versioning tramite URI e header)**
+### **✅  Evoluzione e versionamento delle API (versioning tramite URI e header)**
  Il versionamento delle API è fondamentale per permettere l’evoluzione del backend senza rompere la compatibilità con i client esistenti. I due approcci più comuni sono:
 
 Versioning tramite URI: la versione è visibile direttamente nell’endpoint (es. /api/v1/events).
@@ -191,10 +193,10 @@ public class EventControllerHeaderVersioning {
 ```
 **Nota:** L’approccio tramite URI è più semplice da implementare e più leggibile, mentre quello via header è più elegante e conforme a REST, ma può complicare il supporto da parte di strumenti come Swagger o Postman.
 
----------------------------
 
-### Testing
-**-🧪 Unit test con JUnit 5 e Mockito**
+
+## Testing
+### **-🧪 Unit test con JUnit 5 e Mockito**
 
 I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari come JUnit, Mockito e AssertJ.
 
@@ -211,7 +213,7 @@ public void testCreateEvent() {
 }
 ```
 
-**-🧪 Test di integrazione con `@SpringBootTest`**
+### **-🧪 Test di integrazione con `@SpringBootTest`**
 
 I test di integrazione necessitano di un contesto applicativo Spring per essere eseguiti. Un contesto applicativo completo, incluso un server incorporato opzionale, può essere inizializzato per il testing utilizzando l'annotazione @SpringBootTest.
 
@@ -231,7 +233,7 @@ public class EventControllerIntegrationTest {
 }
 ```
 
-**-🧪 Test dei controller REST con `@WebMvcTest`**
+### **-🧪 Test dei controller REST con `@WebMvcTest`**
 
 Quando i test si concentrano solo su una "parte" dell'applicazione e necessitano solo di una parte della configurazione, Spring Boot fornisce diverse annotazioni per test di integrazione più mirati. Quando utilizzi queste annotazioni, viene inizializzato un contesto applicativo Spring, ma solo i componenti e le parti di configurazione utilizzati dalla specifica funzionalità vengono caricati.
 
@@ -251,7 +253,7 @@ public class EventControllerTest {
     }
 }
 ```
-**-🧪 Test JSON con `@JsonTest` per testare la serializzazione e deserializzazione JSON.**
+### **-🧪 Test JSON con `@JsonTest` per testare la serializzazione e deserializzazione JSON.**
 
 **Esempio:** Utilizzare @JsonTest per testare la corretta serializzazione di un oggetto Event:
 
@@ -269,8 +271,8 @@ public class EventJsonTest {
 }
 ```
 
-### Automazione della pipeline
-**-🔄 Costruzione della CI pipeline con GitHub Actions**
+## Automazione della pipeline
+### **-🔄 Costruzione della CI pipeline con GitHub Actions**
 
 GitHub Actions è uno strumento fornito da GitHub per dichiarare pipeline (o workflow) per automatizzare i compiti. Può essere utilizzato per creare una pipeline di deployment.
 
@@ -295,7 +297,7 @@ jobs:
         run: scp target/myapp.war user@server:/path/to/deploy
 ```
 
-**-🔄 Automazione della fase di commit: build, test, lint**
+### **-🔄 Automazione della fase di commit: build, test, lint**
 
 ## ⚙️ Gestione configurazioni esterne
 
