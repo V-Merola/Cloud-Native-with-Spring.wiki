@@ -4,8 +4,9 @@ Questa wiki rappresenta il mio percorso pratico e teorico nell'apprendimento del
 
 ## 🗺️ Indice della Wiki
 
-[🛠️ Introduzione al Progetto e Note Teoriche](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Introduzione-al-progetto-e-note-teoriche)
+[**🛠️ 1. Introduzione al Progetto e Note Teoriche**](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Introduzione-al-progetto-e-note-teoriche)
 
+[**⚙️ 2. Configurazione Esterna e Centralizzata**](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Configurazione-esterna-e-centralizzata)
 
 ## 🌍 Panoramica del progetto
 
