@@ -1,30 +1,22 @@
 # 🚀 Introduzione al progetto
+## 📦 Catalog Service - Applicazione reale
 
-## 🌩️ Fondamenti Cloud Native
+Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
 
-Ho iniziato comprendendo cosa significhi "cloud native" oggi: un approccio che unisce architetture distribuite, automazione e cultura DevOps. Non si tratta solo di dove viene eseguita l’app, ma di **come viene progettata e gestita**. I pilastri fondamentali:
-- **Scalabilità automatica** per gestire carichi variabili
-- **Resilienza** e gestione elegante degli errori
-- **Loose Coupling** tra componenti
-- **Observability** tramite logs, metrics, tracing
-- **DevOps e CI/CD** per iterazioni rapide e sicure
-
-Ho approfondito anche i diversi modelli del cloud computing: IaaS, PaaS, CaaS, FaaS, SaaS e le implicazioni architetturali di ciascuno.
+- Ho adottato l’approccio **Domain Driven Design (DDD)**, strutturando il progetto in modo modulare.
+>Si concentra sull'organizzazione del codice attorno al dominio dell'applicazione (cioè, l'area di business in cui operi). Con DDD, dividi l'applicazione in moduli (chiamati bounded contexts) che rappresentano diverse parti del dominio. Ogni parte ha il proprio modello di dominio e la logica di business. L'idea è che ogni modulo dovrebbe essere indipendente e rappresentare in modo preciso un concetto del business.
+>
+>Quando usarlo: È utile per applicazioni complesse che devono modellare concetti specifici e operare con logiche di business complicate.
+>
+>Vantaggio: Offre una chiara separazione dei concetti e una struttura scalabile per applicazioni complesse.
+- Ho costruito un'API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web`, `Spring Validation` e `Spring Data JPA`.
+- Ho introdotto test automatizzati a più livelli (unitari, slice, integrazione) per garantire l’affidabilità del servizio.
 
 ### Spring Boot e container
 Ho creato le prime applicazioni Spring Boot, preparandole per ambienti containerizzati:
 - Creazione di immagini Docker leggere (con `spring-boot-maven-plugin` e `Dockerfile` personalizzato)
 - Deploy simulato in ambiente Kubernetes tramite concetti come pod, service e ingress controller
 
-
-## 📦 Catalog Service - Applicazione reale
-
-Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
-
-- Ho adottato l’approccio **Domain Driven Design (DDD)**, strutturando il progetto in modo modulare.
-- Ho costruito un'API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web`, `Spring Validation` e `Spring Data JPA`.
-- Ho introdotto test automatizzati a più livelli (unitari, slice, integrazione) per garantire l’affidabilità del servizio.
-- Ho imparato a modellare correttamente le entità e i DTO per separare i livelli di dominio e presentazione.
 
 
 ### Bootstrapping e struttura del progetto
@@ -49,22 +41,60 @@ Le applicazioni cloud-native non dipendono dai server iniettati nell'ambiente. I
 
 Spiegazione: Invece di fare affidamento su un server esterno come Tomcat o JBoss, le applicazioni cloud-native hanno un server incorporato che le rende facilmente distribuibili e scalabili in ambienti containerizzati come Docker.
 
-Tomcat è il server incorporato predefinito per le applicazioni Spring Boot e può essere configurato tramite proprietà per personalizzare le porte su cui ascolta, le connessioni, i timeout e i thread.
+⚙️Modello tradizionale vs cloud native
 
-**Esempio:**
-Per cambiare la porta predefinita di Tomcat in un'applicazione Spring Boot, puoi aggiungere nel application.properties:
+Modello Tradizionale (pre-Spring Boot) | Modello Cloud Native (Spring Boot)
+-- | --
+Applicazioni impacchettate come WAR o EAR | Applicazioni impacchettate come JAR eseguibili
+Richiede un server esterno (es. Tomcat, WildFly) | Include un server incorporato (es. Tomcat)
+Maggiore complessità di deploy | Maggiore portabilità e semplicità
+Più costoso da mantenere | Più leggero e scalabile
+
+
+Tomcat è il server incorporato predefinito per le applicazioni Spring Boot, viene incluso direttamente dentro l’applicazione, nel file JAR finale, e può essere configurato tramite proprietà per personalizzare le porte su cui ascolta, le connessioni, i timeout e i thread. **Rende l'applicazione autonoma**
+
+**application.properties:**
 
 ```xml
-server.port=8081
+# Porta su cui l'applicazione sarà in ascolto
+server.port=9001
+
+# Timeout massimo per ricevere una richiesta HTTP dopo che la connessione TCP è stata accettata
+server.tomcat.connection-timeout=2s
+
+# Timeout massimo per mantenere viva una connessione HTTP in attesa di nuove richieste
+server.tomcat.keep-alive-timeout=15s
+
+# Numero massimo di thread per gestire richieste contemporanee
+server.tomcat.threads.max=50
+
+# Numero minimo di thread che devono essere sempre attivi (creati all'avvio)
+server.tomcat.threads.min-spare=5
+
 ```
 L'interazione request/response fornita da un contenitore Servlet come Tomcat è sia sincrona che bloccante. Ogni thread gestisce una richiesta HTTP fino a quando non viene restituita una risposta.
 
 Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo thread, il quale rimane occupato fino alla restituzione di una risposta. Durante questo processo, il server non può gestire altre richieste con lo stesso thread.
 
+Concetto | Spiegazione
+-- | --
+Thread-per-request | Ogni richiesta usa un thread.
+Thread pool | Insieme di thread pronti a lavorare.
+max | Numero massimo di thread → limita il numero di richieste simultanee.
+min-spare | Numero minimo di thread creati all’avvio.
+Tuning | Dipende dal carico, dalle risorse e dal contesto (locale vs produzione).
+
 ## REST API con Spring MVC
 
 ### **✅ Definizione delle API prima della logica (API First)**
 >
+
+Obiettivo | Strumento | Output
+-- | -- | --
+Esplorazione API rapida | springdoc-openapi | Swagger UI (interattiva)
+Documentazione verificata e formale | Spring REST Docs | HTML/PDF via test e Asciidoc
+API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contratti, validazione e scaffolding
+
 >Il principio "API first" raccomanda di progettare l'API prima di implementare la logica di business per stabilire un contratto. In questo modo, altri >team possono sviluppare i loro servizi per consumare la tua applicazione basandosi sul contratto stesso, senza dover aspettare che l'applicazione sia >completata.
 >
 >**Esempio: **Se si sta creando un'API , si possono definire i vari endpoint e i metodi HTTP associati (GET, POST) prima di implementare la logica che >gestisce questi dati.
