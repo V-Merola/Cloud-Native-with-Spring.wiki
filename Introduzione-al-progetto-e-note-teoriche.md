@@ -43,35 +43,57 @@ Spiegazione: Invece di fare affidamento su un server esterno come Tomcat o JBoss
 
 ⚙️Modello tradizionale vs cloud native
 
-Modello Tradizionale (pre-Spring Boot) | Modello Cloud Native (Spring Boot)
--- | --
-Applicazioni impacchettate come WAR o EAR | Applicazioni impacchettate come JAR eseguibili
-Richiede un server esterno (es. Tomcat, WildFly) | Include un server incorporato (es. Tomcat)
-Maggiore complessità di deploy | Maggiore portabilità e semplicità
-Più costoso da mantenere | Più leggero e scalabile
+>Modello Tradizionale (pre-Spring Boot) | Modello Cloud Native (Spring Boot)
+>-- | --
+>Applicazioni impacchettate come WAR o EAR | Applicazioni impacchettate come JAR eseguibili
+>Richiede un server esterno (es. Tomcat, WildFly) | Include un server incorporato (es. Tomcat)
+>Maggiore complessità di deploy | Maggiore portabilità e semplicità
+>Più costoso da mantenere | Più leggero e scalabile
 
+## TomCat - Componenti Principali
+>### 1. 🐶 Coyote → Il server HTTP interno di Tomcat
+>È il componente che ascolta le richieste HTTP sulla porta (di default la 8080).
+>
+>Coyote è responsabile di:
+>
+>Ricevere le richieste HTTP dai client (es. browser).
+>
+>Inviarle al contenitore Servlet (Catalina) per l'elaborazione.
+>
+>Restituire la risposta HTTP al client.
+>
+>🔁 In breve: Coyote = gestore del protocollo HTTP
+
+>### 2. 🐱 Catalina → Il contenitore di Servlet
+>È il core engine di Tomcat.
+>
+>È quello che implementa la specifica Java Servlet API.
+>
+>Esegue il codice delle applicazioni Java Web (Servlet, JSP, ecc).
+>
+>Quando riceve una richiesta da Coyote, la indirizza alla Servlet corretta, la esegue e crea una risposta.
 
 Tomcat è il server incorporato predefinito per le applicazioni Spring Boot, viene incluso direttamente dentro l’applicazione, nel file JAR finale, e può essere configurato tramite proprietà per personalizzare le porte su cui ascolta, le connessioni, i timeout e i thread. **Rende l'applicazione autonoma**
 
 **application.properties:**
-
-```xml
-# Porta su cui l'applicazione sarà in ascolto
-server.port=9001
-
-# Timeout massimo per ricevere una richiesta HTTP dopo che la connessione TCP è stata accettata
-server.tomcat.connection-timeout=2s
-
-# Timeout massimo per mantenere viva una connessione HTTP in attesa di nuove richieste
-server.tomcat.keep-alive-timeout=15s
-
-# Numero massimo di thread per gestire richieste contemporanee
-server.tomcat.threads.max=50
-
-# Numero minimo di thread che devono essere sempre attivi (creati all'avvio)
-server.tomcat.threads.min-spare=5
-
-```
+>
+>```xml
+># Porta su cui l'applicazione sarà in ascolto
+>server.port=9001
+>
+># Timeout massimo per ricevere una richiesta HTTP dopo che la connessione TCP è stata accettata
+>server.tomcat.connection-timeout=2s
+>
+># Timeout massimo per mantenere viva una connessione HTTP in attesa di nuove richieste
+>server.tomcat.keep-alive-timeout=15s
+>
+># Numero massimo di thread per gestire richieste contemporanee
+>server.tomcat.threads.max=50
+>
+># Numero minimo di thread che devono essere sempre attivi (creati all'avvio)
+>server.tomcat.threads.min-spare=5
+>
+>```
 L'interazione request/response fornita da un contenitore Servlet come Tomcat è sia sincrona che bloccante. Ogni thread gestisce una richiesta HTTP fino a quando non viene restituita una risposta.
 
 Spiegazione: Questo significa che ogni richiesta HTTP è gestita da un singolo thread, il quale rimane occupato fino alla restituzione di una risposta. Durante questo processo, il server non può gestire altre richieste con lo stesso thread.
@@ -84,9 +106,10 @@ max | Numero massimo di thread → limita il numero di richieste simultanee.
 min-spare | Numero minimo di thread creati all’avvio.
 Tuning | Dipende dal carico, dalle risorse e dal contesto (locale vs produzione).
 
-## REST API con Spring MVC
+---
+## ✅ REST API con Spring MVC
 
-### **✅ Definizione delle API prima della logica (API First)**
+### **-✅ Definizione delle API prima della logica (API First)**
 >
 
 Obiettivo | Strumento | Output
@@ -129,7 +152,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >    return eventService.updateEvent(id, event);
 >}
 >```
-### **✅ Validazione dati con `@Valid`**
+### **-✅ Validazione dati con `@Valid`**
 
 >I metodi di una classe @RestController possono convalidare il corpo della richiesta HTTP prima che avvenga l'elaborazione applicando l'annotazione @Valid.
 >
@@ -154,7 +177,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >    private LocalDateTime startDate;
 >}
 >```
-### **✅ Gestione errori centralizzata con `@ControllerAdvice`**
+### **-✅ Gestione errori centralizzata con `@ControllerAdvice`**
 
 
 >Le eccezioni Java sollevate durante l'elaborazione di una richiesta HTTP possono essere mappate su un codice di stato HTTP e un corpo in una classe >centralizzata @RestControllerAdvice, separando la gestione delle eccezioni per l'API REST dal codice che solleva l'eccezione.
@@ -171,7 +194,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >}
 >```
 
-### **✅  Evoluzione e versionamento delle API (versioning tramite URI e header)**
+### **-✅  Evoluzione e versionamento delle API (versioning tramite URI e header)**
 >Il versionamento delle API è fondamentale per permettere l’evoluzione del backend senza rompere la compatibilità con i client esistenti. I due approcci >più comuni sono:
 >
 >Versioning tramite URI: la versione è visibile direttamente nell’endpoint (es. /api/v1/events).
@@ -211,9 +234,9 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >```
 >**Nota:** L’approccio tramite URI è più semplice da implementare e più leggibile, mentre quello via header è più elegante e conforme a REST, ma può >complicare il supporto da parte di strumenti come Swagger o Postman.
 
+---
 
-
-## Testing
+## 🧪Testing
 ### **-🧪 Unit test con JUnit 5 e Mockito**
 
 >I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari >come JUnit, Mockito e AssertJ.
