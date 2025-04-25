@@ -1,4 +1,18 @@
 # 🚀 Sviluppo dell'applicazione
+### Spring Boot e container
+Ho creato le prime applicazioni Spring Boot, preparandole per ambienti containerizzati:
+- Creazione di immagini Docker leggere (con `spring-boot-maven-plugin` e `Dockerfile` personalizzato)
+- Deploy simulato in ambiente Kubernetes tramite concetti come pod, service e ingress controller
+
+## 📦 Catalog Service - Applicazione reale
+
+Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
+
+- Ho adottato l’approccio **Domain Driven Design (DDD)**, strutturando il progetto in modo modulare.
+- Ho costruito un'API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web`, `Spring Validation` e `Spring Data JPA`.
+- Ho introdotto test automatizzati a più livelli (unitari, slice, integrazione) per garantire l’affidabilità del servizio.
+- Ho imparato a modellare correttamente le entità e i DTO per separare i livelli di dominio e presentazione.
+
 
 ### Bootstrapping e struttura del progetto
 Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Maven per il mio progetto `catalog-service`.
