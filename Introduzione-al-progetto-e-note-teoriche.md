@@ -1,20 +1,20 @@
 # 🚀 Introduzione al progetto
 ### Indice:
-[📦 Catalog Service - Applicazione reale](#catalog-service)
+[📦1. Catalog Service - Applicazione reale](#1-catalog-service)
 
-[☁️ Embedded server e modello di threading](#embedded-server-e-modello-di-threading)
+[☁️2. Embedded server e modello di threading](#2-embedded-server-e-modello-di-threading)
 
-[✅ REST API con Spring MVC](#rest-api-con-spring-mvc)
+[✅3. REST API con Spring MVC](#3-rest-api-con-spring-mvc)
 
-[🌩️ Testing](#testing)
+[🌩️4. Testing](#4-testing)
 
-[🔄 Automazione della pipeline con GitHub Actions](#automazione-della-pipeline)
+[🔄5. Automazione della pipeline con GitHub Actions](#5-automazione-della-pipeline)
 
-[⚙️ Gestione configurazioni](#gestione-configurazioni)
+[⚙️6. Gestione configurazioni](#6-gestione-configurazioni)
 
-[🔜 Prossimi Step](#prossimi-step)
+[🔜7. Prossimi Step](#7-prossimi-step)
 
-## Catalog Service
+## 1. Catalog Service
 
 Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
 
@@ -50,7 +50,7 @@ Definire le dipendenze nel file `pom.xml`. Ad esempio, per aggiungere la dipende
   <artifactId>spring-boot-starter-web</artifactId>
 </dependency>
 ```
-## Embedded server e modello di threading
+## 2. Embedded server e modello di threading
 Studio di servlet container (es. Tomcat) con focus sulla gestione delle richieste HTTP e tuning di configurazioni per ambienti di produzione. In questa fase ho scelto Tomcat + Spring MVC per semplicità.
 Le applicazioni cloud-native non dipendono dai server iniettati nell'ambiente. Invece, utilizzano un server incorporato e sono autosufficienti.
 
@@ -122,7 +122,7 @@ min-spare | Numero minimo di thread creati all’avvio.
 Tuning | Dipende dal carico, dalle risorse e dal contesto (locale vs produzione).
 
 ---
-## REST API con Spring MVC
+## 3. REST API con Spring MVC
 
 ### **-✅ Definizione delle API prima della logica (API First)**
 >
@@ -251,7 +251,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 
 ---
 
-## Testing
+## 4. Testing
 ### **-🧪 Unit test con JUnit 5 e Mockito**
 
 >I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari >come JUnit, Mockito e AssertJ.
@@ -327,7 +327,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >}
 >```
 ---
-## Automazione della pipeline
+## 5. Automazione della pipeline
 ### **-🔄 Costruzione della CI pipeline con GitHub Actions e Automazione della fase di commit: build, test, lint**
 
 >GitHub Actions è uno strumento fornito da GitHub per dichiarare pipeline (o workflow) per automatizzare i compiti. Può essere utilizzato per creare una >pipeline di deployment.
@@ -396,7 +396,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >```
 
 ---
-## Gestione configurazioni
+## 6. Gestione configurazioni
 
 ###📄 Spring Boot configuration model
 ### **✅ Astrazione Environment di Spring**
@@ -552,8 +552,8 @@ Questo aggiornamento permette di integrare la gestione dinamica delle configuraz
 ---------------------------------------
 
 
-### Prossimi step 
-##**☁️ Configurazione esterna e centralizzata**
+### 7. Prossimi step 
+## **☁️ Configurazione esterna e centralizzata**
 - Parametri passati via CLI, variabili d’ambiente e JVM args
 - Introduzione di **Spring Cloud Config Server**
 - Git come backend della configurazione
