@@ -1,4 +1,4 @@
-# 🚀 Sviluppo dell'applicazione
+# 🚀 Introduzione al progetto
 
 ## 🌩️ Fondamenti Cloud Native
 
