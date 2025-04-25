@@ -34,6 +34,14 @@ Principi alla base dello sviluppo moderno, come l’approccio **12 Factor App**,
 - Statelessness e disposability dei processi
 - Feature toggle con Spring Profiles
 
+Pilastri fondamentali:
+
+- Scalabilità automatica per gestire carichi variabili
+- Resilienza e gestione elegante degli errori
+- Loose Coupling tra componenti
+- Observability tramite logs, metrics, tracing
+- DevOps e CI/CD per iterazioni rapide e sicure
+
 ## 📦 Microservizi inclusi nel progetto
 Al momento il progetto include i seguenti microservizi:
 
