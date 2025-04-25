@@ -1,14 +1,16 @@
 # 🚀 Introduzione al progetto
 ### Indice:
-[🌩️ Fondamenti Cloud Native](#fondamenti-cloud-native)
+[📦 Catalog Service - Applicazione reale](#catalog-service)
 
-[Embedded server e modello di threading](#embedded-server-e-modello-di-threading)
+[☁️ Embedded server e modello di threading](#embedded-server-e-modello-di-threading)
 
-[🌩️ Fondamenti Cloud Native](#fondamenti-cloud-native)
+[✅ REST API con Spring MVC](#rest-api-con-spring-mvc)
 
-[🌩️ Fondamenti Cloud Native](#fondamenti-cloud-native)
+[🌩️ Testing](#testing)
 
-## 📦 Catalog Service - Applicazione reale
+[⚙️ Gestione configurazioni](#gestione-configurazioni)
+
+## Catalog Service
 
 Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
 
@@ -44,7 +46,7 @@ Definire le dipendenze nel file `pom.xml`. Ad esempio, per aggiungere la dipende
   <artifactId>spring-boot-starter-web</artifactId>
 </dependency>
 ```
-### Embedded server e modello di threading
+## Embedded server e modello di threading
 Studio di servlet container (es. Tomcat) con focus sulla gestione delle richieste HTTP e tuning di configurazioni per ambienti di produzione. In questa fase ho scelto Tomcat + Spring MVC per semplicità.
 Le applicazioni cloud-native non dipendono dai server iniettati nell'ambiente. Invece, utilizzano un server incorporato e sono autosufficienti.
 
@@ -116,7 +118,7 @@ min-spare | Numero minimo di thread creati all’avvio.
 Tuning | Dipende dal carico, dalle risorse e dal contesto (locale vs produzione).
 
 ---
-## ✅ REST API con Spring MVC
+## REST API con Spring MVC
 
 ### **-✅ Definizione delle API prima della logica (API First)**
 >
@@ -245,7 +247,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 
 ---
 
-## 🧪Testing
+## Testing
 ### **-🧪 Unit test con JUnit 5 e Mockito**
 
 >I test unitari non sono consapevoli della configurazione di Spring ma possono essere scritti come test Java standard utilizzando strumenti familiari >come JUnit, Mockito e AssertJ.
@@ -349,7 +351,7 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 
 ### **-🔄 Automazione della fase di commit: build, test, lint**
 
-## ⚙️ Gestione configurazioni
+## Gestione configurazioni
 
 ###📄 Spring Boot configuration model
 ### **✅ Astrazione Environment di Spring**
