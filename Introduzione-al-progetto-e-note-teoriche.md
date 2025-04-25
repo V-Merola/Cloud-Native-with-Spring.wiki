@@ -1,4 +1,13 @@
 # 🚀 Introduzione al progetto
+### Indice:
+[🌩️ Fondamenti Cloud Native](#fondamenti-cloud-native)
+
+[Embedded server e modello di threading](#embedded-server-e-modello-di-threading)
+
+[🌩️ Fondamenti Cloud Native](#fondamenti-cloud-native)
+
+[🌩️ Fondamenti Cloud Native](#fondamenti-cloud-native)
+
 ## 📦 Catalog Service - Applicazione reale
 
 Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
@@ -19,7 +28,7 @@ Ho creato le prime applicazioni Spring Boot, preparandole per ambienti container
 
 
 
-### Bootstrapping e struttura del progetto
+## Bootstrapping e struttura del progetto
 Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Maven per il mio progetto `catalog-service`.
 Tracciamento delle Dipendenze in un'Applicazione Cloud-Native
 
