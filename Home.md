@@ -4,7 +4,7 @@ Questa wiki rappresenta il mio percorso pratico e teorico nell'apprendimento del
 
 ## 🗺️ Indice della Wiki
 
-[🛠️ Introduzione e Note di Studio](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Bootstrapping)
+[🛠️ Introduzione al Progetto e Note Teoriche](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Introduzione-al-progetto-e-note-teoriche)
 
 
 ## 🌍 Panoramica del progetto
