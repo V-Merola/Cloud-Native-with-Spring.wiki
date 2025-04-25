@@ -16,7 +16,7 @@
 
 ## 1. Catalog Service
 
-Il primo microservizio sviluppato è `[catalog-service] (https://github.com/V-Merola/catalog-service)`, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
+Il primo microservizio sviluppato è **catalog-service**, disponibile nella mia repo: [catalog-service](https://github.com/V-Merola/catalog-service):
 
 - Ho adottato l’approccio **Domain Driven Design (DDD)**, strutturando il progetto in modo modulare.
 >Si concentra sull'organizzazione del codice attorno al dominio dell'applicazione (cioè, l'area di business in cui operi). Con DDD, dividi l'applicazione in moduli (chiamati bounded contexts) che rappresentano diverse parti del dominio. Ogni parte ha il proprio modello di dominio e la logica di business. L'idea è che ogni modulo dovrebbe essere indipendente e rappresentare in modo preciso un concetto del business.
