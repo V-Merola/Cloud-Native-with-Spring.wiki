@@ -1,5 +1,5 @@
 # 🚀 Introduzione al progetto
-### Indice:
+### 🗺️ Indice:
 [📦1. Catalog Service - Applicazione reale](#1-catalog-service)
 
 [☁️2. Embedded server e modello di threading](#2-embedded-server-e-modello-di-threading)
