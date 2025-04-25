@@ -1,6 +1,6 @@
 # 🏠 Home - Cloud Native con Spring Boot
 
-Questo repository rappresenta il mio percorso pratico e teorico nell'apprendimento dello sviluppo di applicazioni cloud-native, seguendo il progetto "Polar Bookshop" ispirato al libro *Cloud Native Spring in Action* di Thomas Vitale. Documenterò i passi intrapresi nella realizzazione di questo progetto, incluse le scelte tecniche, i concetti appresi e le sfide affrontate.
+Questa wiki rappresenta il mio percorso pratico e teorico nell'apprendimento dello sviluppo di applicazioni cloud-native, seguendo il progetto "Polar Bookshop" ispirato al libro *Cloud Native Spring in Action* di Thomas Vitale. Documenterò i passi intrapresi nella realizzazione di questo progetto, incluse le scelte tecniche, i concetti appresi e le sfide affrontate.
 
 ## 🗺️ Indice della Wiki
 
