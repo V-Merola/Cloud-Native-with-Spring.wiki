@@ -8,7 +8,11 @@
 
 [🌩️ Testing](#testing)
 
+[🔄 Automazione della pipeline con GitHub Actions](#automazione-della-pipeline)
+
 [⚙️ Gestione configurazioni](#gestione-configurazioni)
+
+[🔜 Prossimi Step](#prossimi-step)
 
 ## Catalog Service
 
@@ -30,7 +34,7 @@ Ho creato le prime applicazioni Spring Boot, preparandole per ambienti container
 
 
 
-## Bootstrapping e struttura del progetto
+### Bootstrapping e struttura del progetto
 Ho avviato il progetto seguendo il principio "One codebase per app". Ho utilizzato Gradle e Maven per la gestione delle dipendenze, scegliendo Maven per il mio progetto `catalog-service`.
 Tracciamento delle Dipendenze in un'Applicazione Cloud-Native
 
@@ -322,35 +326,76 @@ API-First Design (manualmente o tool) | OpenAPI YAML + Swagger Codegen | Contrat
 >    }
 >}
 >```
-
+---
 ## Automazione della pipeline
-### **-🔄 Costruzione della CI pipeline con GitHub Actions**
+### **-🔄 Costruzione della CI pipeline con GitHub Actions e Automazione della fase di commit: build, test, lint**
 
 >GitHub Actions è uno strumento fornito da GitHub per dichiarare pipeline (o workflow) per automatizzare i compiti. Può essere utilizzato per creare una >pipeline di deployment.
 >
 >**Esempio:** Un esempio di workflow YAML per GitHub Actions che esegue una build e un deployment:
 >
 >```xml
->name: Build and Deploy
->on: [push]
+>name: Commit Stage
+>on: push
+>
 >jobs:
 >  build:
->    runs-on: ubuntu-latest
+>    name: Build and Test
+>    runs-on: ubuntu-22.04
+>    permissions:
+>      contents: read
+>      checks: write
+>      security-events: write
 >    steps:
->      - name: Check out code
->        uses: actions/checkout@v2
->      - name: Set up JDK
->        uses: actions/setup-java@v2
+>      - name: Checkout del codice sorgente
+>        uses: actions/checkout@v3
+>
+>      - name: Configura JDK
+>        uses: actions/setup-java@v3
 >        with:
->          java-version: '11'
->      - name: Build with Maven
->        run: mvn clean install
->      - name: Deploy to server
->        run: scp target/myapp.war user@server:/path/to/deploy
+>          java-version: '17'
+>          distribution: temurin
+>          cache: maven
+>
+>      - name: Scansione vulnerabilità del codice
+>        uses: anchore/scan-action@v3
+>        id: scan
+>        with:
+>          path: "${{ github.workspace }}"
+>          fail-build: false
+>          severity-cutoff: high
+>#acs-report-enable: true
+>
+>      - name: Carica il report delle vulnerabilità
+>        uses: github/codeql-action/upload-sarif@v3
+>        if: success() || failure()
+>        with:
+>          sarif_file: ${{ steps.scan.outputs.sarif }}
+>
+>      - name: Build, test unitari e test di integrazione
+>        run: |
+>          mvn -X clean verify
+>      - name: Salva risultati dei test
+>        if: always()
+>        uses: actions/upload-artifact@v4
+>        with:
+>          name: risultati-test
+>          path: |
+>            target/surefire-reports/
+>            target/failsafe-reports/
+>      - name: Riepilogo test unitari
+>        if: always()
+>        uses: dorny/test-reporter@v1
+>        with:
+>          name: Unit Test Report
+>          path: target/surefire-reports/*.xml
+>          reporter: java-junit
+>          fail-on-error: false
+>
+>
 >```
 
-### **-🔄 Automazione della fase di commit: build, test, lint**
-
+---
 ## Gestione configurazioni
 
 ###📄 Spring Boot configuration model
@@ -507,14 +552,11 @@ Questo aggiornamento permette di integrare la gestione dinamica delle configuraz
 ---------------------------------------
 
 
-
-###**☁️ Configurazione esterna e centralizzata**
+### Prossimi step 
+##**☁️ Configurazione esterna e centralizzata**
 - Parametri passati via CLI, variabili d’ambiente e JVM args
 - Introduzione di **Spring Cloud Config Server**
 - Git come backend della configurazione
 - Setup di client resilienti e runtime refresh della config
 
----
 
-Prossimi step: 
-approfondire comunicazione asincrona con Kafka, Service Discovery con Eureka e gestione dei segreti con Vault. Ogni milestone viene documentata qui per condividere il percorso e mostrare concretamente le mie competenze in ambito Spring, DevOps e cloud native.
