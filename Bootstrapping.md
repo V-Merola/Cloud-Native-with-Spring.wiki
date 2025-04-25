@@ -1,8 +1,21 @@
 # 🚀 Sviluppo dell'applicazione
+
+## 🌩️ Fondamenti Cloud Native
+
+Ho iniziato comprendendo cosa significhi "cloud native" oggi: un approccio che unisce architetture distribuite, automazione e cultura DevOps. Non si tratta solo di dove viene eseguita l’app, ma di **come viene progettata e gestita**. I pilastri fondamentali:
+- **Scalabilità automatica** per gestire carichi variabili
+- **Resilienza** e gestione elegante degli errori
+- **Loose Coupling** tra componenti
+- **Observability** tramite logs, metrics, tracing
+- **DevOps e CI/CD** per iterazioni rapide e sicure
+
+Ho approfondito anche i diversi modelli del cloud computing: IaaS, PaaS, CaaS, FaaS, SaaS e le implicazioni architetturali di ciascuno.
+
 ### Spring Boot e container
 Ho creato le prime applicazioni Spring Boot, preparandole per ambienti containerizzati:
 - Creazione di immagini Docker leggere (con `spring-boot-maven-plugin` e `Dockerfile` personalizzato)
 - Deploy simulato in ambiente Kubernetes tramite concetti come pod, service e ingress controller
+
 
 ## 📦 Catalog Service - Applicazione reale
 
