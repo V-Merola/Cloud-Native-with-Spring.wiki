@@ -24,8 +24,21 @@ Il primo microservizio sviluppato è **catalog-service**, disponibile nella mia 
 >Quando usarlo: È utile per applicazioni complesse che devono modellare concetti specifici e operare con logiche di business complicate.
 >
 >Vantaggio: Offre una chiara separazione dei concetti e una struttura scalabile per applicazioni complesse.
-- Ho costruito un'API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web`, `Spring Validation` e `Spring Data JPA`.
-- Ho introdotto test automatizzati a più livelli (unitari, slice, integrazione) per garantire l’affidabilità del servizio.
+
+- Ho costruito API REST semplice ma robusta per la gestione di un catalogo di libri, usando `Spring Web MVC` e `Spring Validation`.
+
+>Endpoint | Method | Req. body | Status | Resp. body | Description
+>-- | -- | -- | -- | -- | --
+>/books | GET |   | 200 | Book[] | Get all the books in the catalog.
+>/books | POST | Book | 201 | Book | Add a new book to the catalog.
+>  |   |   | 422 |   | A book with the same ISBN already exists.
+>/books/{isbn} | GET |   | 200 | Book | Get the book with the given ISBN.
+>  |   |   | 404 |   | No book with the given ISBN exists.
+>/books/{isbn} | PUT | Book | 200 | Book | Update the book with the given ISBN.
+>  |   |   | 200 | Book | Create a book with the given ISBN.
+>/books/{isbn} | DELETE |   | 204 |   | Delete the book with the given ISBN.
+
+- Ho introdotto [test](#4-testing) automatizzati a più livelli (unitari, slice, integrazione) per garantire l’affidabilità del servizio.
 
 ### Spring Boot e container
 Ho creato le prime applicazioni Spring Boot, preparandole per ambienti containerizzati:
