@@ -83,12 +83,12 @@ Quando lanci l'applicazione con ` java -jar ` aggiungendo argomenti tipo:
 >4. Funzionano bene su server, container Docker, Kubernetes.
 
 ### **📚 Riassunto delle priorità (da più alta a più bassa):**
->1. Command-line arguments (--polar.greeting=...)
+>1. Command-line arguments ` --polar.greeting=...` 
 >
->2. JVM system properties (-Dpolar.greeting=...)
+>2. JVM system properties ` -Dpolar.greeting=... ` 
 >
->3. Environment Variables (POLAR_GREETING=...)
+>3. Environment Variables ` POLAR_GREETING=... ` 
 >
->4. application.properties o application.yml
+>4. `application.properties `  o ` application.yml ` 
 
 ## **2. Introduzione di Spring Cloud Config Server**
