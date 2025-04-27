@@ -24,7 +24,9 @@ Quando lanci l'applicazione con ` java -jar ` aggiungendo argomenti tipo:
 >
 >Hanno la priorità più alta → quindi sovrascrivono tutto quello che hai messo in ` application.yml `  o ` application.properties `.
 >
->**Esempio: **se in ` application.yml  `avevi ` polar.greeting: Hello ` , prende quello da CLI ` (Welcome to the catalog from CLI) `.
+>**Esempio:**
+>
+>Se in ` application.yml  `avevi ` polar.greeting: Hello ` , prende quello da CLI ` (Welcome to the catalog from CLI) `.
 
 ### **1.2. Configurare con proprietà di sistema JVM (-D option)**
 
