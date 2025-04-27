@@ -566,7 +566,7 @@ Questo aggiornamento permette di integrare la gestione dinamica delle configuraz
 
 
 ### 7. Prossimi step 
-## **☁️ Configurazione esterna e centralizzata**
+## 👉🔗[Configurazione esterna e centralizzata](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Configurazione-esterna-e-centralizzata)
 - Parametri passati via CLI, variabili d’ambiente e JVM args
 - Introduzione di **Spring Cloud Config Server**
 - Git come backend della configurazione
