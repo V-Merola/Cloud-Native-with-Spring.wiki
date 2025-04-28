@@ -173,7 +173,68 @@ prod, branch dev.
 ---
 ## **3. Introduzione di Spring Cloud Config Server**
 
+Spring Cloud Config Server è un progetto che permette di creare un server di configurazione per gestire in modo centralizzato le configurazioni di diverse applicazioni. In un sistema a microservizi, ciascun microservizio può avere una propria configurazione, ma la gestione di queste configurazioni può diventare complessa e dispendiosa. Utilizzando un Config Server, tutte le configurazioni vengono centralizzate in un singolo punto, riducendo la complessità.
 
+Nel caso di Polar Bookshop, il Config Service fornirà configurazioni centralizzate all'applicazione Catalog Service, che gestisce il catalogo dei libri.
 
+### **3.1 Architettura e Flusso Dati**
+1. **Config Service** (un'applicazione Spring Boot con Spring Cloud Config Server) fornisce configurazioni centralizzate.
+2. Il **Config Service** interagisce con un repository Git (**Config Repo**), dove sono memorizzati i file di configurazione (ad esempio, application.yml).
+3. Il **Catalog Service**, che è il microservizio per la gestione dei libri nel catalogo, richiede le configurazioni dal **Config Service** via HTTP/REST.
+
+### **3.2 Creazione del Config Service**
+Nel caso specifico, viene utilizzato Gradle come strumento di build, e nel file build.gradle sono configurate le dipendenze per:
+
+1. Spring Cloud Config Server: Questa dipendenza fornisce le librerie per abilitare il server di configurazione.
+
+2. Spring Boot Test: Utilizzato per testare l'applicazione, includendo JUnit, AssertJ, e Mockito.
+
+### **3.3 Abilitare il Config Server**
+Per abilitare il Config Server in Spring Boot, basta aggiungere l'annotazione `@EnableConfigServer` alla classe di configurazione principale (`ConfigServiceApplication`). 
+
+Questo permette al progetto di funzionare come un server di configurazione.
+
+>```java
+>@SpringBootApplication
+>@EnableConfigServer
+>public class ConfigServiceApplication {
+>     public static void main(String[] args) {
+>         SpringApplication.run(ConfigServiceApplication.class, args);
+>     }
+>}
+>```
+
+### **3.4 Configurare il Config Server**
+
+Questo viene fatto nel file `application.yml` situato nella cartella `src/main/resources`.
+>```yaml
+>server:
+>  port: 8888
+>  tomcat:
+>    connection-timeout: 2s
+>    keep-alive-timeout: 15s
+>    threads:
+>      max: 50
+>      min-spare: 5
+>
+>spring:
+>  application:
+>    name: config-service
+>  cloud:
+>    config:
+>      server:
+>        git:
+>          uri: <your-config-repo-github-url>
+>          default-label: main
+>
+>```
+
+>`server.port`: Imposta la porta sulla quale il server di configurazione ascolterà le richieste (in questo caso, 8888).
+>
+>`spring.cloud.config.server.git.uri`: Specifica l'URL del repository Git che contiene i file di configurazione.
+>
+>Questo è il Config Repo. Nell'esempio si fa riferimento a un repository pubblico su GitHub, ma per i repository privati è necessario configurare l'autenticazione.
+>
+>`spring.cloud.config.server.git.default-label`: Definisce quale ramo del repository Git utilizzare per le configurazioni. Di default, viene utilizzato il ramo main.
 
 
