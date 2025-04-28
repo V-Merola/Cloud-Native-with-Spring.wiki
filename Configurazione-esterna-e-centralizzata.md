@@ -2,9 +2,9 @@
 
 [💻 1.Parametri passati via CLI, variabili d’ambiente e JVM args](#1-parametri-passati-via-cli-variabili-dambiente-e-jvm-args)
 
-[🐙 2.Git come backend della configurazione](#3-git-come-backend-della-configurazione)
+[🐙 2.Git come backend della configurazione](#2-git-come-backend-della-configurazione)
 
-[☁️ 3.Introduzione di Spring Cloud Config Server](#2-introduzione-di-spring-cloud-config-server)
+[☁️ 3.Introduzione di Spring Cloud Config Server](#3-introduzione-di-spring-cloud-config-server)
 
 [🔄 4.Setup di client resilienti e runtime refresh della config](#4-setup-di-client-resilienti-e-runtime-refresh-della-config)
 
@@ -94,3 +94,86 @@ Quando lanci l'applicazione con ` java -jar ` aggiungendo argomenti tipo:
 >4. `application.properties `  o ` application.yml ` 
 
 ## **2. Git come backend della configurazione**
+### **🏛️ Perché Git?**
+[Spring Cloud Config Server](#3-introduzione-di-spring-cloud-config-server) può usare diversi backend per gestire la configurazione.
+
+Git è uno dei più usati perché:
+
+- È versionato (puoi tracciare ogni modifica).
+
+- È distribuito (puoi avere copie locali e remote).
+
+- È affidabile e scalabile.
+
+### **🛠️ Creazione del repository di configurazione**
+> 1. Creazione del repository Git : [configuration-repo](https://github.com/V-Merola/configuration-repo)
+> 2. I file possono essere `.yml` o `.properties `
+> 3. Per il progetto e per comprendere come il Config Server "decide" quale file di configurazione utilizzare, ho creato due file:
+> -  `catalog-service.yml ` (default)
+>```xml 
+>polar:
+>  greeting: "Welcome to the catalog from the config server"
+>```
+> -  `catalog-service-prod.yml `  (per il profilo prod)
+>```xml
+>polar:
+>  greeting: "Welcome to the production catalog from the config server"
+>```
+### **🧩 Come Spring Cloud Config Server trova la configurazione?**
+>
+- **Si basa su 3 parametri:**
+
+Parametro | Significato
+-- | --
+{application} | Il nome dell'app (valore di spring.application.name)
+{profile} | Profilo attivo (es: dev, prod, test)
+{label} | Branch, tag o commit ID su Git (default: main)
+
+**Formula:**
+>**/{application}-{profile}.yml**
+>
+>**/{application}.yml**
+>
+>**/application-{profile}.yml**
+>
+>**/application.yml**
+>
+>oppure dentro una cartella /application/application.yml.
+
+**Priorità:**
+
+>**Spring cerca il file più specifico prima (application + profilo), poi va in fallback su file più generici.**
+
+### **🏷️ Uso dei label (branch/tag)**
+Puoi avere branch diversi per ambienti diversi.
+
+>main ➔ produzione
+>
+>dev ➔ sviluppo
+>
+>feature-x ➔ test di nuove funzionalità
+
+Spring Cloud Config Server permette di chiedere configurazioni di un label specifico.
+
+Esempio URL di richiesta:
+
+>```xml 
+>/{application}/{profile}/{label}
+>```
+>Es.: /catalog-service/prod/dev ➔ recupera configurazione per Catalog Service, profilo
+prod, branch dev.
+
+### **Conclusioni:**
+- Il Config Server è centralizzato.
+
+- Tutte le app recuperano la configurazione da lì.
+
+- Possibile replicarlo per alta disponibilità.
+
+---
+## **3. Introduzione di Spring Cloud Config Server**
+
+
+
+
+
