@@ -2,9 +2,9 @@
 
 [💻 1.Parametri passati via CLI, variabili d’ambiente e JVM args](#1-parametri-passati-via-cli-variabili-dambiente-e-jvm-args)
 
-[☁️ 2.Introduzione di Spring Cloud Config Server](#2-introduzione-di-spring-cloud-config-server)
+[🐙 2.Git come backend della configurazione](#3-git-come-backend-della-configurazione)
 
-[🐙 3.Git come backend della configurazione](#3-git-come-backend-della-configurazione)
+[☁️ 3.Introduzione di Spring Cloud Config Server](#2-introduzione-di-spring-cloud-config-server)
 
 [🔄 4.Setup di client resilienti e runtime refresh della config](#4-setup-di-client-resilienti-e-runtime-refresh-della-config)
 
@@ -93,4 +93,4 @@ Quando lanci l'applicazione con ` java -jar ` aggiungendo argomenti tipo:
 >
 >4. `application.properties `  o ` application.yml ` 
 
-## **2. Introduzione di Spring Cloud Config Server**
+## **2. Git come backend della configurazione**
