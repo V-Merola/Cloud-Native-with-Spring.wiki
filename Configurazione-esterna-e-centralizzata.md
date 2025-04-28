@@ -249,7 +249,7 @@ Questo viene fatto nel file `application.yml` situato nella cartella `src/main/r
 
 - Configurare il percorso di clonazione: Il repository viene clonato in una cartella con un nome casuale. Se necessario, si può configurare il percorso di clonazione usando `spring.cloud.config.server.git.basedir`.
 
-** Codice di esempio**
+**Codice di esempio**
 
  Esempio di come configurare il Config Service per migliorare la resilienza:
 
