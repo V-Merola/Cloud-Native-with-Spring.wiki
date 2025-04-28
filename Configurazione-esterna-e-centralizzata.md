@@ -237,4 +237,38 @@ Questo viene fatto nel file `application.yml` situato nella cartella `src/main/r
 >
 >`spring.cloud.config.server.git.default-label`: Definisce quale ramo del repository Git utilizzare per le configurazioni. Di default, viene utilizzato il ramo main.
 
+### **3.5 Configurazioni per migliorare la resilienza**
 
+- Timeout della connessione: Si può configurare il timeout per evitare che il Config Service rimanga in attesa troppo a lungo per stabilire una connessione con il repository remoto. L’opzione `spring.cloud.config.server.git.timeout` consente di impostare il timeout per la connessione.
+
+- Clonazione del repository all'avvio: Per evitare che il Config Service tenti di clonare il repository remoto durante la prima richiesta, che potrebbe ritardare la risposta, si consiglia di impostare la proprietà `spring.cloud.config.server.git.clone-on-start` a true. Questo fa sì che il repository venga clonato all'avvio del servizio, e in caso di problemi, l'errore viene rilevato immediatamente, migliorando la velocità di fallimento.
+
+- Uso di una copia locale del repository: Una volta clonato, il Config Service utilizza una copia locale del repository per rispondere alle richieste. Se la connessione con il repository remoto fallisce, il Config Service può continuare a servire le configurazioni dalle copie locali.
+
+- Forzare il pull del repository: È importante garantire che la copia locale del repository sia sempre allineata con quella remota. L'opzione `spring.cloud.config.server.git.force-pull` forza il `Config Service` a fare un pull dal repository remoto e rimuovere eventuali modifiche locali, assicurando che non ci siano conflitti tra la versione remota e quella locale.
+
+- Configurare il percorso di clonazione: Il repository viene clonato in una cartella con un nome casuale. Se necessario, si può configurare il percorso di clonazione usando `spring.cloud.config.server.git.basedir`.
+
+** Codice di esempio**
+
+ Esempio di come configurare il Config Service per migliorare la resilienza:
+
+```yaml
+spring:
+  application:
+    name: config-service
+  cloud:
+    config:
+      server:
+        git:
+          uri: <your-config-repo-github-url>
+          default-label: main
+          timeout: 5
+          clone-on-start: true
+          force-pull: true
+```
+- `timeout`: 5: Imposta un timeout di 5 secondi per la connessione al repository remoto.
+
+- `clone-on-start`: true: Clona il repository all'avvio per evitare ritardi nelle richieste.
+
+- `force-pull`: true: Forza un pull dal repository remoto per aggiornare la copia locale
