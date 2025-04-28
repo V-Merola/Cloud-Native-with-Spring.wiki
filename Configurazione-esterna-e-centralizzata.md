@@ -272,3 +272,32 @@ spring:
 - `clone-on-start`: true: Clona il repository all'avvio per evitare ritardi nelle richieste.
 
 - `force-pull`: true: Forza un pull dal repository remoto per aggiornare la copia locale
+
+### **3.6 Verifica del funzionamento del Config Service**
+Una volta configurato, il Config Service espone una serie di endpoint REST per servire le configurazioni. L’autore mostra come testare il Config Service tramite una richiesta HTTP, ad esempio:
+
+- **Per ottenere la configurazione predefinita (senza un profilo attivo):**
+
+```bash
+http :8888/catalog-service/default
+```
+
+- **Per ottenere la configurazione con il profilo prod attivo:**
+
+```bash
+http :8888/catalog-service/prod
+```
+
+**In base al profilo specificato (es. prod), il Config Service restituirà la configurazione appropriata (ad esempio, catalog-service.yml e catalog-service-prod.yml).**
+
+### - Flessibilità dell'API REST del Config Service
+Il Config Service espone una serie di endpoint REST standard che possono essere utilizzati anche da applicazioni scritte con tecnologie diverse da Spring. Alcuni esempi di endpoint sono:
+
+- `/catalog-service/default`
+
+- `/catalog-service/prod`
+
+- `/prod/catalog-service.yml`
+
+Questi endpoint possono essere consumati sia da applicazioni Spring Boot (utilizzando il Config Client) che da altre applicazioni, permettendo di centralizzare la configurazione e rendere la gestione più semplice.
+
