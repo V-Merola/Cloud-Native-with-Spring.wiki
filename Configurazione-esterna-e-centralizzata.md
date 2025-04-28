@@ -301,3 +301,18 @@ Il Config Service espone una serie di endpoint REST standard che possono essere 
 
 Questi endpoint possono essere consumati sia da applicazioni Spring Boot (utilizzando il Config Client) che da altre applicazioni, permettendo di centralizzare la configurazione e rendere la gestione più semplice.
 
+
+Endpoint | Descrizione | Esempio
+-- | -- | --
+/{application}/{profile}[/{label}] | Recupera la configurazione di un'applicazione per un determinato profilo e, opzionalmente, una label. | http://localhost:8888/catalog-service/dev (senza label) http://localhost:8888/catalog-service/dev/main (con label)
+/{application}-{profile}.yml | Recupera la configurazione dell'applicazione e del profilo specificato in formato YAML. | http://localhost:8888/catalog-service-dev.yml
+/{label}/{application}-{profile}.yml | Recupera la configurazione dell'applicazione per un profilo specifico, utilizzando una label (versione). | http://localhost:8888/main/catalog-service-dev.yml
+/{application}-{profile}.properties | Recupera la configurazione dell'applicazione e del profilo specificato in formato .properties. | http://localhost:8888/catalog-service-dev.properties
+/{label}/{application}-{profile}.properties | Recupera la configurazione dell'applicazione per un profilo specifico e una versione specificata tramite label, in formato .properties. | http://localhost:8888/main/catalog-service-dev.properties
+
+---
+
+## 4. Setup di client resilienti e runtime refresh della config
+
+
+
