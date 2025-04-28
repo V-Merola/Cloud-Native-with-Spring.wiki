@@ -177,6 +177,8 @@ Spring Cloud Config Server è un progetto che permette di creare un server di co
 
 Nel caso di Polar Bookshop, il Config Service fornirà configurazioni centralizzate all'applicazione Catalog Service, che gestisce il catalogo dei libri.
 
+Repository del Config Server : https://github.com/V-Merola/config-service
+
 ### **3.1 Architettura e Flusso Dati**
 1. **Config Service** (un'applicazione Spring Boot con Spring Cloud Config Server) fornisce configurazioni centralizzate.
 2. Il **Config Service** interagisce con un repository Git (**Config Repo**), dove sono memorizzati i file di configurazione (ad esempio, application.yml).
