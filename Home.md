@@ -8,6 +8,7 @@ Questa wiki rappresenta il mio percorso pratico e teorico nell'apprendimento del
 
 [**⚙️ 2. Configurazione Esterna e Centralizzata**](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Configurazione-esterna-e-centralizzata)
 
+[**🗃️ 3. Persistenza e Gestione dei dati nel cloud**](https://github.com/V-Merola/Cloud-Native-with-Spring/wiki/Persistenza-e-Gestione-dei-dati-nel-cloud)
 ## 🌍 Panoramica del progetto
 
 Il progetto si propone di costruire un'applicazione in grado di gestire un negozio online in un contesto cloud-native, seguendo i principi e le tecnologie più moderne. Ogni microservizio ha una propria logica e database, con una comunicazione asincrona tra i vari componenti tramite Kafka.
