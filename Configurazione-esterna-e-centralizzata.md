@@ -315,6 +315,142 @@ Endpoint | Descrizione | Esempio
 ---
 
 ## 4. Setup di client resilienti e runtime refresh della config
+Usare `Spring Cloud Config Client` per collegare un'applicazione Spring Boot (nel caso specifico, `Catalog Service`) a un config server centralizzato.
 
+Questo server (`Config Service`) contiene i file di configurazione delle varie applicazioni (ad esempio: `catalog-service.yml`, `catalog-service-prod.yml`, ecc.), e li espone via `API REST`. In questo modo, le configurazioni non sono più salvate dentro ogni singola applicazione, ma gestite centralmente.
+### 🔧 1. Come collegare un'applicazione Spring al Config Server
 
+✅ Aggiunta della dipendenza nel pom:
+Nel file `pom.xml` del progetto aggiungere questa dipendenza:
+>```xml
+> <dependency>
+>	<groupId>org.springframework.cloud</groupId>
+>	<artifactId>spring-cloud-starter-config</artifactId>
+> </dependency>
+>```
+E il BOM di Spring Cloud:
 
+>```xml
+><dependencyManagement>
+>    <dependencies>
+>        <dependency>
+>            <groupId>org.springframework.cloud</groupId>
+>            <artifactId>spring-cloud-dependencies</artifactId>
+>            <version>2024.0.1</version>
+>            <type>pom</type>
+>            <scope>import</scope>
+>        </dependency>
+>    </dependencies>
+></dependencyManagement>
+>```
+
+✅ Configurazione del `application.properties` o `application.yml`
+
+Nel file `application.properties` dell’app `Catalog Service` :
+
+>```xml
+>#Config Server
+>spring.application.name=catalog-service
+>spring.config.import=optional:configserver:
+>spring.cloud.config.uri=http://localhost:8888
+>```
+oppure `application.yml`:
+
+>```xml
+>spring:
+>  application:
+>    name: catalog-service        # questo è importante: serve per trovare catalog->service.yml nel config-repo
+>  config:
+>    import: "optional:configserver:"  # importa da config server, ma in modo facoltativo
+>  cloud:
+>    config:
+>     uri: http://localhost:8888       # URL del config server
+>```
+>📌 Nota importante:
+>
+>`spring.application.name` serve al `config server` per capire quale file caricare (`catalog-service.yml`, `catalog-service-prod.yml`, ecc.).
+>
+>`optional`: fa in modo che l'app non si blocchi se il config server non è disponibile (utile in sviluppo locale!).
+
+### 🛡 2. Rendere l’integrazione resiliente (più robusta)
+Anche se il config server è online, possono capitare problemi di rete o ritardi. Quindi:
+⏱ Timeout
+Nel file application.yml aggiungere:
+>```xml
+>spring:
+>  cloud:
+>    config:
+>      request-connect-timeout: 5000      # 5 secondi per stabilire la connessione
+>      request-read-timeout: 5000         # 5 secondi per leggere la configurazione
+>```
+🔁 Retry automatico
+Se si vuole che, in caso di errore, l'app provi a riconnettersi al config server (es. 6 volte):
+
+**1.Aggiungere la dipendenza:**
+
+ ` org.springframework.retry:spring-retry `
+
+**NOTA:** Con le nuove versioni di spring cloud non c'è bisogno di importare la dipendenza
+
+**2.Configurare il retry:**
+>```xml
+>spring:
+>  cloud:
+>    config:
+>      fail-fast: true                    # fallisce subito se non riesce a contattare il >server
+>      retry:
+>        max-attempts: 6                 # massimo 6 tentativi
+>        initial-interval: 1000          # parte con 1 secondo di attesa
+>        max-interval: 2000              # attesa massima tra tentativi: 2 secondi
+>        multiplier: 1.1                 # aumenta del 10% ogni volta (backoff esponenziale)
+>```
+📌 Attenzione:
+
+- `fail-fast`: true fa sì che l’app fallisca immediatamente se il config server è giù.
+
+- In locale è meglio tenerlo false, così l’app funziona anche senza config server.
+
+- In produzione è meglio true, così eviti che l’app parta con configurazioni sbagliate.
+
+### 🔁 Refresh della configurazione a runtime con Spring Cloud Config
+Quando si aggiorna la configurazione in un repository Git usato da Spring Cloud Config Server, non è necessario riavviare le applicazioni client per applicare i cambiamenti. Spring Cloud Config consente di aggiornare le configurazioni a runtime tramite diversi meccanismi.
+
+✅ Meccanismo base: Endpoint HTTP /actuator/refresh
+- Richiesta manuale di refresh:
+
+Dopo aver committato e pushato i cambiamenti nel repository Git, si può inviare una richiesta `HTTP POST` all'endpoint `/actuator/refresh` del microservizio (es. catalog-service) per forzare il ricaricamento delle proprietà aggiornate.
+
+- Dipendenza necessaria: libreria `Actuator` nel progetto:
+
+>```xml
+>implementation 'org.springframework.boot:spring-boot-starter-actuator'
+>```
+- **Esposizione dell’endpoint:** 
+
+Nel file `application.yml` del servizio, abilitare l’esposizione dell’endpoint:
+
+>```xml
+>management:
+>  endpoints:
+>    web:
+>      exposure:
+>        include: refresh
+>```
+
+**Effetto dell’evento di refresh:** 
+L’endpoint `/actuator/refresh` genera l’evento `RefreshScopeRefreshedEvent` . 
+
+I bean annotati con `@RefreshScope ` o creati tramite `@ConfigurationProperties` ascoltano automaticamente questo evento e ricaricano i valori aggiornati.
+
+👉 Se si usa @ConfigurationProperties (es. PolarProperties), non serve fare altro: è già compatibile con il refresh automatico.
+
+### ⚙️ Alternative in produzione: Spring Cloud Bus
+In ambienti di produzione, è poco pratico inviare manualmente richieste HTTP per ogni istanza. È meglio utilizzare Spring Cloud Bus insieme a un webhook del repository Git che:
+
+Notifica automaticamente il Config Server in caso di cambiamenti.
+
+Il Config Server, a sua volta, pubblica un messaggio su un broker (es. RabbitMQ).
+
+Tutti i client ricevono l’evento e ricaricano la configurazione.
+
+Questo approccio verrà approfondito più avanti.
